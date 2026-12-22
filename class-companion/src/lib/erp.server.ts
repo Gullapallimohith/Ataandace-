@@ -1100,17 +1100,17 @@ export async function sendWeeklyAttendanceReport(): Promise<{
   error?: string | undefined;
   text?: string | undefined;
 }> {
+  const db = isSupabaseConfigured() ? admin() : null;
   let snapshots = getCachedSnapshots();
-  if (isSupabaseConfigured()) {
+  if (db) {
     try {
-      const db = admin();
       const { data: snapData } = await db.from("attendance_snapshot").select("*").order("coursecode");
       if (snapData && snapData.length > 0) snapshots = snapData;
     } catch { }
   }
   if (snapshots.length === 0) {
     try {
-      const session = await getSession();
+      const session = await getSession(db);
       if (session?.status === "active" && session.cookies) {
         const att = await fetchAttendanceHtml(session.cookies, {
           preferredYear: CURRENT_ACADEMIC_YEAR,
@@ -1119,7 +1119,7 @@ export async function sendWeeklyAttendanceReport(): Promise<{
         if (att.ok) {
           const rows = parseAttendanceTable(att.html);
           if (rows.length > 0) {
-            saveCachedSnapshots(rows);
+            await checkAndNotifyAttendanceChanges(rows, db);
             snapshots = rows;
           }
         }

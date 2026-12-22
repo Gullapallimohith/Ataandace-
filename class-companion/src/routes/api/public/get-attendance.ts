@@ -11,7 +11,6 @@ export const Route = createFileRoute("/api/public/get-attendance")({
           admin,
           getCachedSnapshots,
           getCachedHistory,
-          saveCachedSnapshots,
           getSession,
           saveSession,
           isSupabaseConfigured,
