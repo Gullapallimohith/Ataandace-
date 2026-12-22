@@ -23,7 +23,7 @@ export type HistoryEntry = {
   created_at: string;
 };
 
-export function useAttendanceData(enabled = true, semesterKey = "2026-2027_odd") {
+export function useAttendanceData(enabled = true, semesterKey = "2026-2027_even") {
   const queryClient = useQueryClient();
 
   const snapshots = useQuery({
@@ -43,7 +43,7 @@ export function useAttendanceData(enabled = true, semesterKey = "2026-2027_odd")
       } catch {}
 
       // Fallback to Supabase if default semester
-      if (semesterKey === "2026-2027_odd") {
+      if (semesterKey === "2026-2027_even") {
         try {
           const { data, error } = await supabase
             .from("attendance_snapshot")
@@ -79,7 +79,7 @@ export function useAttendanceData(enabled = true, semesterKey = "2026-2027_odd")
         }
       } catch {}
 
-      if (semesterKey === "2026-2027_odd") {
+      if (semesterKey === "2026-2027_even") {
         try {
           const { data, error } = await supabase
             .from("attendance_history")
@@ -102,7 +102,7 @@ export function useAttendanceData(enabled = true, semesterKey = "2026-2027_odd")
   });
 
   useEffect(() => {
-    if (!enabled || semesterKey !== "2026-2027_odd") return;
+    if (!enabled || semesterKey !== "2026-2027_even") return;
     const channel = supabase
       .channel("attendance-live")
       .on(

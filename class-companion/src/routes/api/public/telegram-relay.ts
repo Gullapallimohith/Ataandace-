@@ -17,7 +17,8 @@ export const Route = createFileRoute("/api/public/telegram-relay")({
           // 2. Send photo (base64)
           if (body.type === "photo" && body.photoBase64) {
             const buffer = Buffer.from(body.photoBase64, "base64");
-            const res = await sendTelegramPhoto(buffer, body.caption || "");
+            const ab = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
+            const res = await sendTelegramPhoto(ab, body.caption || "");
             return Response.json(res);
           }
 

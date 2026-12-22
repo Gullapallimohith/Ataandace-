@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const SEMESTER_OPTIONS = [
-  { key: "2026-2027_odd", label: "2026 – 2027 · Odd Sem (Current)" },
+  { key: "2026-2027_even", label: "2026 – 2027 · Even Sem (Current)" },
+  { key: "2026-2027_odd", label: "2026 – 2027 · Odd Sem" },
   { key: "2025-2026_even", label: "2025 – 2026 · Even Sem" },
   { key: "2025-2026_odd", label: "2025 – 2026 · Odd Sem" },
   { key: "2024-2025_even", label: "2024 – 2025 · Even Sem" },

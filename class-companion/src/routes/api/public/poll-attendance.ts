@@ -15,10 +15,10 @@ const handler = async () => {
     saveCachedHistory,
     isSupabaseConfigured,
     isSyncEnabled,
-    formatPresentNotification,
     checkAndNotifyAttendanceChanges,
+    CURRENT_ACADEMIC_YEAR,
+    CURRENT_SEMESTER_ID,
   } = await import("@/lib/erp.server");
-  const { istNow } = await import("@/lib/timetable");
 
   const db = isSupabaseConfigured() ? admin() : null;
 
@@ -29,10 +29,16 @@ const handler = async () => {
 
   const session = await getSession(db);
   if (!session || session.status !== "active" || !session.cookies) {
+    if (session?.status === "waiting_captcha" && session.ts && Date.now() - session.ts < 30 * 60 * 1000) {
+      return Response.json({ ok: true, skipped: "waiting_captcha" });
+    }
     return Response.json({ ok: true, skipped: "session not active" });
   }
 
-  const { html, cookies, ok } = await fetchAttendanceHtml(session.cookies);
+  const { html, cookies, ok } = await fetchAttendanceHtml(session.cookies, {
+    preferredYear: CURRENT_ACADEMIC_YEAR,
+    preferredSemester: CURRENT_SEMESTER_ID,
+  });
 
   if (!ok) {
     await saveSession(db, { status: "expired" });
@@ -40,7 +46,7 @@ const handler = async () => {
     return Response.json({ ok: true, session: "expired" });
   }
 
-  if (cookies && cookies !== session.cookies) await saveSession(db, { cookies });
+  if (cookies && cookies !== session.cookies) await saveSession(db, { cookies, status: "active" });
 
   // Sync timetable from ERP in background so timetable updates automatically if changed
   if (db) {

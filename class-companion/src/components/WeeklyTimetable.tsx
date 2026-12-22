@@ -28,12 +28,14 @@ export function WeeklyTimetable() {
         .select("data")
         .eq("id", 1)
         .maybeSingle()
-        .then(({ data }) => {
-          if (data && (data as any).data && Object.keys((data as any).data).length > 0) {
-            setTimetable((data as any).data);
-          }
-        })
-        .catch(() => {});
+        .then(
+          ({ data }) => {
+            if (data && (data as any).data && Object.keys((data as any).data).length > 0) {
+              setTimetable((data as any).data);
+            }
+          },
+          () => {},
+        );
 
       // Subscribe to real-time changes
       const channel = supabase

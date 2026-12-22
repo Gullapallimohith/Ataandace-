@@ -125,7 +125,7 @@ function ComponentCard({ row }: { row: Snapshot }) {
         <span className="ml-0.5 align-top text-base">%</span>
       </p>
 
-      <p className="mt-2.5 truncate text-xs text-foreground/90 font-medium" title={row.coursedesc}>
+      <p className="mt-2.5 truncate text-xs text-foreground/90 font-medium" title={row.coursedesc ?? undefined}>
         {row.coursedesc || row.section}
       </p>
 
@@ -145,7 +145,7 @@ function ComponentCard({ row }: { row: Snapshot }) {
 }
 
 function Dashboard() {
-  const [selectedSemester, setSelectedSemester] = useState("2026-2027_odd");
+  const [selectedSemester, setSelectedSemester] = useState("2026-2027_even");
   const [ltpsFilter, setLtpsFilter] = useState<"ALL" | "L" | "P" | "T" | "S">("ALL");
   const { enabled, isPending, setEnabled } = useSyncSetting();
   const { snapshots, history } = useAttendanceData(enabled, selectedSemester);
@@ -282,9 +282,14 @@ function Dashboard() {
           {snapshots.isLoading ? (
             <p className="text-sm text-muted-foreground">Loading components…</p>
           ) : filteredRows.length === 0 ? (
-            <p className="bento p-6 text-sm text-muted-foreground">
-              No classes found for the selected filter.
-            </p>
+            <div className="bento p-6 text-sm text-muted-foreground space-y-1.5">
+              <p className="font-semibold text-foreground">
+                No classes synced yet for {currentOption.label.replace(" (Current)", "")}
+              </p>
+              <p className="text-xs">
+                Click <span className="text-primary font-semibold">📱 Send CAPTCHA to Telegram</span> above (or send <code>/login</code> to <code>@SONXBOADBOT</code>) and reply with the CAPTCHA code to load your live attendance from KL ERP.
+              </p>
+            </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {filteredRows.map((row) => (

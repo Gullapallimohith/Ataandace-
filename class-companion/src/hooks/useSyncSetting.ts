@@ -107,6 +107,7 @@ export function useSyncSetting() {
         void supabase.removeChannel(channel);
       };
     } catch {}
+    return undefined;
   }, [queryClient]);
 
   const enabled = query.data ?? getStoredValue();

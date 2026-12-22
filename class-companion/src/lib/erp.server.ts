@@ -5,6 +5,12 @@ import path from "node:path";
 export const ERP_BASE = "https://newerp.kluniversity.in";
 export const ERP_LOGIN_URL = `${ERP_BASE}/index.php?r=site/login`;
 export const ERP_ATTENDANCE_URL = `${ERP_BASE}/index.php?r=studentattendance/studentdailyattendance/searchgetinput`;
+export const APP_PUBLIC_URL = process.env["APP_URL"] || "https://ataandace.vercel.app";
+
+export const CURRENT_SEMESTER_KEY = "2026-2027_even";
+export const CURRENT_ACADEMIC_YEAR = "2026 - 2027";
+export const CURRENT_SEMESTER_ID = "even";
+export const CURRENT_SEMESTER_LABEL = "Academic Year 2026 – 2027 (Even Sem)";
 
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36";
@@ -28,6 +34,7 @@ export type ErpSession = {
   csrf_token: string | null;
   cookies: string | null;
   status: string;
+  ts?: number;
 };
 
 const TMP_DIR = fs.existsSync("/tmp") ? "/tmp" : process.cwd();
@@ -105,32 +112,34 @@ function writeStoredSnapshots(rows: any[]) {
 
 export const DEFAULT_ERP_SESSION: ErpSession = {
   id: 1,
-  csrf_token: "LYEuQXTtD_jUZQtAi7KDvD6b47LBl7fjLAei55Eso6hD8GETHotZyYYhWw_89_XdXOKb1YvR4IZVasuL5ETu8g==",
-  cookies:
-    process.env["ERP_COOKIES"] ||
-    "SERVERID=erp3; PHPSESSID=qlt8cflvqb16juaj0r4t79uvuv; _csrf=a91f8180cfc618c9bf98d75d2bcec821af6d65c2eb585c5e1e450412122b8201a%3A2%3A%7Bi%3A0%3Bs%3A5%3A%22_csrf%22%3Bi%3A1%3Bs%3A32%3A%227aTsNL3bViooUqJZ8iD9An69w4lNGAA8%22%3B%7D; kl_erp_device_id=7ea09595b1aea51562fd43684dfb1ee10796217be85b7e3c5ae3292c1e167a1ba%3A2%3A%7Bi%3A0%3Bs%3A16%3A%22kl_erp_device_id%22%3Bi%3A1%3Bs%3A64%3A%224e465c60081eabd2cb68aec012e72b73b4b5993b728905bfa2ef93cc7f467b8e%22%3B%7D",
-  status: "active",
+  csrf_token: null,
+  cookies: process.env["ERP_COOKIES"] || null,
+  status: process.env["ERP_COOKIES"] ? "active" : "expired",
+  ts: 0,
 };
 
 let localMemorySession: ErpSession = readStoredSession() ?? DEFAULT_ERP_SESSION;
 
-export const DEFAULT_COURSES: (AttendanceRow & { updated_at: string })[] = [
-  { coursecode: "24CI3201", coursedesc: "ADAPTIVE SOFTWARE ENGINEERING", ltps: "L", section: "24CI3201", total_conducted: 68, total_attended: 61, updated_at: new Date().toISOString() },
-  { coursecode: "24CI3201", coursedesc: "ADAPTIVE SOFTWARE ENGINEERING", ltps: "P", section: "24CI3201", total_conducted: 31, total_attended: 22, updated_at: new Date().toISOString() },
-  { coursecode: "24CS3207", coursedesc: "QUANTUM COMPUTING", ltps: "L", section: "24CS3207", total_conducted: 71, total_attended: 59, updated_at: new Date().toISOString() },
-  { coursecode: "24CS3207", coursedesc: "QUANTUM COMPUTING", ltps: "P", section: "24CS3207", total_conducted: 24, total_attended: 18, updated_at: new Date().toISOString() },
-  { coursecode: "24CS2235F", coursedesc: "COMPILER DESIGN", ltps: "L", section: "24CS2235F", total_conducted: 60, total_attended: 52, updated_at: new Date().toISOString() },
-  { coursecode: "24CS2235F", coursedesc: "COMPILER DESIGN", ltps: "P", section: "24CS2235F", total_conducted: 29, total_attended: 29, updated_at: new Date().toISOString() },
-  { coursecode: "24CS3105", coursedesc: "INFORMATION ASSURANCE AND SECURITY", ltps: "L", section: "24CS3105", total_conducted: 72, total_attended: 65, updated_at: new Date().toISOString() },
-  { coursecode: "24CS3105", coursedesc: "INFORMATION ASSURANCE AND SECURITY", ltps: "T", section: "24CS3105", total_conducted: 38, total_attended: 35, updated_at: new Date().toISOString() },
-  { coursecode: "24DEA3101", coursedesc: "FUNDAMENTALS OF DATA ENGINEERING", ltps: "L", section: "24DEA3101", total_conducted: 60, total_attended: 51, updated_at: new Date().toISOString() },
-  { coursecode: "24DEA3101", coursedesc: "FUNDAMENTALS OF DATA ENGINEERING", ltps: "P", section: "24DEA3101", total_conducted: 41, total_attended: 38, updated_at: new Date().toISOString() },
-  { coursecode: "24SDCS03", coursedesc: "SOA PROGRAMMING AND MICROSERVICES", ltps: "L", section: "24SDCS03", total_conducted: 46, total_attended: 41, updated_at: new Date().toISOString() },
-  { coursecode: "24SDCS03", coursedesc: "SOA PROGRAMMING AND MICROSERVICES", ltps: "S", section: "24SDCS03", total_conducted: 61, total_attended: 46, updated_at: new Date().toISOString() },
-  { coursecode: "24CC3014", coursedesc: "AWS CERTIFIED SOLUTIONS ARCHITECT - ASSOCIATE (SAA-C03)", ltps: "S", section: "24CC3014", total_conducted: 40, total_attended: 38, updated_at: new Date().toISOString() },
+export const ODD_2026_2027_COURSES: (AttendanceRow & { updated_at: string })[] = [
+  { coursecode: "24CI3201", coursedesc: "ADAPTIVE SOFTWARE ENGINEERING", ltps: "L", section: "24CI3201", total_conducted: 68, total_attended: 61, updated_at: "2026-11-07T07:20:00.000Z" },
+  { coursecode: "24CI3201", coursedesc: "ADAPTIVE SOFTWARE ENGINEERING", ltps: "P", section: "24CI3201", total_conducted: 31, total_attended: 22, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24CS3207", coursedesc: "QUANTUM COMPUTING", ltps: "L", section: "24CS3207", total_conducted: 71, total_attended: 59, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24CS3207", coursedesc: "QUANTUM COMPUTING", ltps: "P", section: "24CS3207", total_conducted: 24, total_attended: 18, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24CS2235F", coursedesc: "COMPILER DESIGN", ltps: "L", section: "24CS2235F", total_conducted: 60, total_attended: 52, updated_at: "2026-11-07T07:10:00.000Z" },
+  { coursecode: "24CS2235F", coursedesc: "COMPILER DESIGN", ltps: "P", section: "24CS2235F", total_conducted: 29, total_attended: 29, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24CS3105", coursedesc: "INFORMATION ASSURANCE AND SECURITY", ltps: "L", section: "24CS3105", total_conducted: 72, total_attended: 65, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24CS3105", coursedesc: "INFORMATION ASSURANCE AND SECURITY", ltps: "T", section: "24CS3105", total_conducted: 38, total_attended: 35, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24DEA3101", coursedesc: "FUNDAMENTALS OF DATA ENGINEERING", ltps: "L", section: "24DEA3101", total_conducted: 60, total_attended: 51, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24DEA3101", coursedesc: "FUNDAMENTALS OF DATA ENGINEERING", ltps: "P", section: "24DEA3101", total_conducted: 41, total_attended: 38, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24SDCS03", coursedesc: "SOA PROGRAMMING AND MICROSERVICES", ltps: "L", section: "24SDCS03", total_conducted: 46, total_attended: 41, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24SDCS03", coursedesc: "SOA PROGRAMMING AND MICROSERVICES", ltps: "S", section: "24SDCS03", total_conducted: 61, total_attended: 46, updated_at: "2026-11-07T04:27:33.054Z" },
+  { coursecode: "24CC3014", coursedesc: "AWS CERTIFIED SOLUTIONS ARCHITECT - ASSOCIATE (SAA-C03)", ltps: "S", section: "24CC3014", total_conducted: 40, total_attended: 38, updated_at: "2026-11-07T04:27:33.054Z" },
 ];
 
-export const DEFAULT_HISTORY = [
+// Current semester (2026-2027 Even Sem) populates live from KL ERP once logged in
+export const DEFAULT_COURSES: (AttendanceRow & { updated_at: string })[] = [];
+
+export const ODD_2026_2027_HISTORY = [
   {
     id: "h_1794025000000_cs2235f_l",
     coursecode: "24CS2235F",
@@ -420,6 +429,8 @@ export const DEFAULT_HISTORY = [
   },
 ];
 
+export const DEFAULT_HISTORY: typeof ODD_2026_2027_HISTORY = [];
+
 export type SemesterOption = {
   key: string;
   label: string;
@@ -429,12 +440,19 @@ export type SemesterOption = {
 };
 
 export const SEMESTER_DATA: Record<string, SemesterOption> = {
+  "2026-2027_even": {
+    key: "2026-2027_even",
+    label: "2026 – 2027 · Even Sem (Current)",
+    academicYear: "2026 - 2027",
+    semesterId: "even",
+    courses: DEFAULT_COURSES,
+  },
   "2026-2027_odd": {
     key: "2026-2027_odd",
-    label: "2026 – 2027 · Odd Sem (Current)",
+    label: "2026 – 2027 · Odd Sem",
     academicYear: "2026 - 2027",
     semesterId: "odd",
-    courses: DEFAULT_COURSES,
+    courses: ODD_2026_2027_COURSES,
   },
   "2025-2026_even": {
     key: "2025-2026_even",
@@ -551,13 +569,27 @@ export async function getSession(db?: SupabaseClient | null): Promise<ErpSession
       if (data) return data as ErpSession;
     } catch { }
   }
-  if (!localMemorySession.cookies || localMemorySession.status === "expired") {
-    const stored = readStoredSession();
-    if (stored) {
-      localMemorySession = stored;
-    } else if (DEFAULT_ERP_SESSION.cookies) {
-      localMemorySession = DEFAULT_ERP_SESSION;
+
+  // Always check shared encrypted cloud state across Vercel serverless containers
+  try {
+    const { getStoredSessionFromCloud } = await import("@/lib/cloud-store.server");
+    const cloudSession = await getStoredSessionFromCloud();
+    if (cloudSession) {
+      localMemorySession = {
+        id: 1,
+        csrf_token: cloudSession.csrf_token,
+        cookies: cloudSession.cookies,
+        status: cloudSession.status,
+        ts: cloudSession.ts,
+      };
+      writeStoredSession(localMemorySession);
+      return localMemorySession;
     }
+  } catch { }
+
+  const stored = readStoredSession();
+  if (stored) {
+    localMemorySession = stored;
   }
   return localMemorySession;
 }
@@ -566,16 +598,95 @@ export async function saveSession(
   db: SupabaseClient | null,
   patch: Partial<Omit<ErpSession, "id">>,
 ): Promise<void> {
-  localMemorySession = { ...localMemorySession, ...patch };
+  let baseSession = localMemorySession;
+  if (!baseSession.cookies && !patch.cookies) {
+    try {
+      const { getStoredSessionFromCloud } = await import("@/lib/cloud-store.server");
+      const cloud = await getStoredSessionFromCloud();
+      if (cloud) {
+        baseSession = {
+          id: 1,
+          csrf_token: cloud.csrf_token,
+          cookies: cloud.cookies,
+          status: cloud.status,
+          ts: cloud.ts,
+        };
+      }
+    } catch { }
+  }
+
+  const ts = patch.ts ?? Date.now();
+  localMemorySession = { ...baseSession, ...patch, ts };
   writeStoredSession(localMemorySession);
+
   if (db && isSupabaseConfigured()) {
     try {
       await db
         .from("erp_session")
-        .update({ ...patch, updated_at: new Date().toISOString() })
+        .update({
+          csrf_token: localMemorySession.csrf_token,
+          cookies: localMemorySession.cookies,
+          status: localMemorySession.status,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", 1);
     } catch { }
   }
+
+  // Persist globally across all Vercel serverless containers via encrypted cloud store
+  try {
+    const { saveSessionToCloud } = await import("@/lib/cloud-store.server");
+    await saveSessionToCloud({
+      status:
+        localMemorySession.status === "active"
+          ? "active"
+          : localMemorySession.status === "waiting_captcha"
+            ? "waiting_captcha"
+            : "expired",
+      ts: localMemorySession.ts ?? Date.now(),
+      cookies: localMemorySession.cookies,
+      csrf_token: localMemorySession.csrf_token,
+    });
+  } catch { }
+}
+
+let lastWebhookCheckTime = 0;
+
+/** Ensure Telegram webhook points to this cloud deployment (auto-heals cleared webhooks). */
+export async function ensureTelegramWebhook(force = false): Promise<boolean> {
+  if (!force && Date.now() - lastWebhookCheckTime < 5 * 60 * 1000) {
+    return true;
+  }
+  const targetUrl = `${APP_PUBLIC_URL}/api/public/telegram-webhook`;
+  try {
+    const infoRes = await fetch(telegramApi("getWebhookInfo"), {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (infoRes.ok) {
+      const info = await infoRes.json();
+      if (info?.result?.url === targetUrl) {
+        lastWebhookCheckTime = Date.now();
+        return true;
+      }
+    }
+    const setRes = await fetch(telegramApi("setWebhook"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: targetUrl,
+        allowed_updates: ["message", "edited_message"],
+        drop_pending_updates: false,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (setRes.ok) {
+      lastWebhookCheckTime = Date.now();
+      return true;
+    }
+  } catch (err) {
+    console.warn("[Telegram] ensureTelegramWebhook error:", err);
+  }
+  return false;
 }
 
 /* ---------------- Telegram & ERP Credentials ---------------- */
@@ -743,89 +854,74 @@ export async function checkAndNotifyAttendanceChanges(
   );
 
   const {
+    getCloudState,
     getStoredCourseStats,
-    saveStoredCourseStats,
+    syncCloudCourseStats,
   } = await import("@/lib/cloud-store.server");
   const { findPeriodsForCourse, getTimetable } = await import("@/lib/timetable");
   const timetable = await getTimetable(db);
-
-  // Reconcile with cloud persistent storage to ensure container memory is 100% in sync
-  for (const row of rows) {
-    const cloudStats = await getStoredCourseStats(row.coursecode, row.ltps);
-    if (cloudStats) {
-      const existing = previous.get(`${row.coursecode}|${row.section}|${row.ltps}`);
-      if (existing) {
-        existing.total_attended = Math.max(existing.total_attended, cloudStats.attended);
-        existing.total_conducted = Math.max(existing.total_conducted, cloudStats.conducted);
-      }
-    }
-  }
+  const cloudState = await getCloudState(true);
 
   const istDate = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
   const today = istDate.toISOString().slice(0, 10);
 
   const changes: string[] = [];
   const newHistoryEntries: any[] = [];
+  const pendingAlerts: string[] = [];
+  const baselineUpdates: AttendanceRow[] = [];
 
   for (const row of rows) {
     const prev = previous.get(`${row.coursecode}|${row.section}|${row.ltps}`);
-    if (prev) {
-      const deltaConducted = row.total_conducted - prev.total_conducted;
-      const deltaAttended = row.total_attended - prev.total_attended;
+    const cloudStats = await getStoredCourseStats(row.coursecode, row.ltps, cloudState);
+    const hasBaseline = Boolean(prev) || Boolean(cloudStats);
 
-      if (deltaConducted <= 0 && deltaAttended <= 0) {
-        continue;
-      }
+    if (!hasBaseline) {
+      baselineUpdates.push(row);
+      continue;
+    }
 
-      // Check against cloud stats to prevent duplicate alerts from multiple serverless containers
-      const cloudStats = await getStoredCourseStats(row.coursecode, row.ltps);
-      if (cloudStats && row.total_attended <= cloudStats.attended && row.total_conducted <= cloudStats.conducted) {
-        continue; // Already processed and notified in cloud state
-      }
+    const baseAttended =
+      prev && cloudStats
+        ? Math.max(prev.total_attended, cloudStats.attended)
+        : (cloudStats?.attended ?? prev?.total_attended ?? row.total_attended);
+    const baseConducted =
+      prev && cloudStats
+        ? Math.max(prev.total_conducted, cloudStats.conducted)
+        : (cloudStats?.conducted ?? prev?.total_conducted ?? row.total_conducted);
 
-      // Save to cloud store immediately before sending to prevent race conditions
-      await saveStoredCourseStats(row.coursecode, row.ltps, row.total_attended, row.total_conducted);
+    const deltaConducted = row.total_conducted - baseConducted;
+    const deltaAttended = row.total_attended - baseAttended;
 
-      // Determine period label from today's timetable
-      const { currentPeriod, allPeriodsToday } = findPeriodsForCourse(row.coursecode, row.ltps, timetable);
-      const periodLabel = currentPeriod || (allPeriodsToday.length > 0 ? allPeriodsToday.join(", ") : null);
+    if (deltaConducted <= 0 && deltaAttended <= 0) {
+      continue;
+    }
 
-      if (deltaAttended > 0) {
-        // Attendance marked PRESENT
-        const entry = {
-          id: `h_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-          coursecode: row.coursecode,
-          coursedesc: row.coursedesc,
-          section: row.section,
-          status: "present",
-          date: today,
-          note: `Conducted: ${row.total_conducted}, Attended: ${row.total_attended}`,
-          created_at: new Date().toISOString(),
-        };
-        newHistoryEntries.push(entry);
-        changes.push(`${row.coursecode} · ${row.section} (PRESENT)`);
-        await sendTelegram(formatPresentNotification(row, periodLabel));
+    baselineUpdates.push(row);
 
-        // If in a multi-hour block, some were attended and some were missed
-        if (deltaConducted > deltaAttended) {
-          const absentEntry = {
-            id: `h_${Date.now() + 1}_${Math.random().toString(36).substring(2, 7)}`,
-            coursecode: row.coursecode,
-            coursedesc: row.coursedesc,
-            section: row.section,
-            status: "absent",
-            date: today,
-            note: `Conducted: ${row.total_conducted}, Attended: ${row.total_attended}`,
-            created_at: new Date().toISOString(),
-          };
-          newHistoryEntries.push(absentEntry);
-          changes.push(`${row.coursecode} · ${row.section} (ABSENT)`);
-          await sendTelegram(formatAbsentNotification(row, periodLabel));
-        }
-      } else if (deltaConducted > 0 && deltaAttended === 0) {
-        // Class conducted, student marked ABSENT
-        const entry = {
-          id: `h_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    // Determine period label from today's timetable
+    const { currentPeriod, allPeriodsToday } = findPeriodsForCourse(row.coursecode, row.ltps, timetable);
+    const periodLabel = currentPeriod || (allPeriodsToday.length > 0 ? allPeriodsToday.join(", ") : null);
+
+    if (deltaAttended > 0) {
+      // Attendance marked PRESENT
+      const entry = {
+        id: `h_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        coursecode: row.coursecode,
+        coursedesc: row.coursedesc,
+        section: row.section,
+        status: "present",
+        date: today,
+        note: `Conducted: ${row.total_conducted}, Attended: ${row.total_attended}`,
+        created_at: new Date().toISOString(),
+      };
+      newHistoryEntries.push(entry);
+      changes.push(`${row.coursecode} · ${row.section} (PRESENT)`);
+      pendingAlerts.push(formatPresentNotification(row, periodLabel));
+
+      // If in a multi-hour block, some were attended and some were missed
+      if (deltaConducted > deltaAttended) {
+        const absentEntry = {
+          id: `h_${Date.now() + 1}_${Math.random().toString(36).substring(2, 7)}`,
           coursecode: row.coursecode,
           coursedesc: row.coursedesc,
           section: row.section,
@@ -834,16 +930,35 @@ export async function checkAndNotifyAttendanceChanges(
           note: `Conducted: ${row.total_conducted}, Attended: ${row.total_attended}`,
           created_at: new Date().toISOString(),
         };
-        newHistoryEntries.push(entry);
+        newHistoryEntries.push(absentEntry);
         changes.push(`${row.coursecode} · ${row.section} (ABSENT)`);
-        await sendTelegram(formatAbsentNotification(row, periodLabel));
+        pendingAlerts.push(formatAbsentNotification(row, periodLabel));
       }
+    } else if (deltaConducted > 0 && deltaAttended === 0) {
+      // Class conducted, student marked ABSENT
+      const entry = {
+        id: `h_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        coursecode: row.coursecode,
+        coursedesc: row.coursedesc,
+        section: row.section,
+        status: "absent",
+        date: today,
+        note: `Conducted: ${row.total_conducted}, Attended: ${row.total_attended}`,
+        created_at: new Date().toISOString(),
+      };
+      newHistoryEntries.push(entry);
+      changes.push(`${row.coursecode} · ${row.section} (ABSENT)`);
+      pendingAlerts.push(formatAbsentNotification(row, periodLabel));
     }
   }
 
-  // Always keep cloud persistent storage in sync with the latest rows
-  for (const row of rows) {
-    await saveStoredCourseStats(row.coursecode, row.ltps, row.total_attended, row.total_conducted);
+  // Persist all updated course baselines in ONE atomic cloud write BEFORE sending Telegram alerts
+  if (baselineUpdates.length > 0 || rows.length > 0) {
+    await syncCloudCourseStats(rows);
+  }
+
+  for (const alertMsg of pendingAlerts) {
+    await sendTelegram(alertMsg);
   }
 
   if (newHistoryEntries.length > 0) {
@@ -962,7 +1077,12 @@ export function formatWeeklyReport(rows: AttendanceRow[]): string {
   return lines.join("\n");
 }
 
-export async function sendWeeklyAttendanceReport(): Promise<{ ok: boolean; messageId?: number; error?: string; text?: string }> {
+export async function sendWeeklyAttendanceReport(): Promise<{
+  ok: boolean;
+  messageId?: number | undefined;
+  error?: string | undefined;
+  text?: string | undefined;
+}> {
   let snapshots = getCachedSnapshots();
   if (isSupabaseConfigured()) {
     try {
@@ -971,7 +1091,30 @@ export async function sendWeeklyAttendanceReport(): Promise<{ ok: boolean; messa
       if (snapData && snapData.length > 0) snapshots = snapData;
     } catch { }
   }
-  const text = formatWeeklyReport(snapshots);
+  if (snapshots.length === 0) {
+    try {
+      const session = await getSession();
+      if (session?.status === "active" && session.cookies) {
+        const att = await fetchAttendanceHtml(session.cookies, {
+          preferredYear: CURRENT_ACADEMIC_YEAR,
+          preferredSemester: CURRENT_SEMESTER_ID,
+        });
+        if (att.ok) {
+          const rows = parseAttendanceTable(att.html);
+          if (rows.length > 0) {
+            saveCachedSnapshots(rows);
+            snapshots = rows;
+          }
+        }
+      }
+    } catch { }
+  }
+
+  const text =
+    snapshots.length > 0
+      ? formatWeeklyReport(snapshots)
+      : `📊 <b>Weekly Subject Averages (${CURRENT_SEMESTER_LABEL})</b>\n\nNo attendance classes recorded yet for Even Sem, or ERP session needs login.\n💡 Send <code>/login</code> to authenticate and sync live.`;
+
   const result = await sendTelegram(text);
   return { ...result, text };
 }
@@ -1165,7 +1308,13 @@ export async function erpFetch(
       ...((init.headers as Record<string, string>) ?? {}),
     };
     if (cookies) headers["cookie"] = cookies;
-    const response = await fetch(current, { method, headers, body, redirect: "manual" });
+    const response = await fetch(current, {
+      method,
+      headers,
+      body,
+      redirect: "manual",
+      signal: init.signal ?? AbortSignal.timeout(20000),
+    });
     cookies = mergeCookies(cookies, response);
 
     const location = response.headers.get("location");
@@ -1185,8 +1334,8 @@ export async function erpFetch(
 export async function startErpLogin(): Promise<{
   ok: boolean;
   message: string;
-  captchaBase64?: string;
-  csrfToken?: string;
+  captchaBase64?: string | undefined;
+  csrfToken?: string | undefined;
 }> {
   let db: SupabaseClient | null = null;
   if (isSupabaseConfigured()) {
@@ -1194,6 +1343,9 @@ export async function startErpLogin(): Promise<{
       db = admin();
     } catch { }
   }
+
+  // Ensure Telegram webhook is registered BEFORE sending CAPTCHA so reply is received immediately
+  await ensureTelegramWebhook(true);
 
   const login = await erpFetch(ERP_LOGIN_URL);
   const html = await login.response.text();
@@ -1206,16 +1358,18 @@ export async function startErpLogin(): Promise<{
   const image = await captcha.response.arrayBuffer();
   const captchaBase64 = `data:image/png;base64,${Buffer.from(image).toString("base64")}`;
 
+  // Save session BEFORE sending photo so rapid replies always find valid waiting_captcha state
   await saveSession(db, {
     csrf_token: csrf,
     cookies: captcha.cookies,
     status: "waiting_captcha",
+    ts: Date.now(),
   });
 
   await sendTelegramPhoto(
     image,
     `📸 <b>KL University ERP Verification</b>\n` +
-    `🎯 Target: <b>Academic Year 2026 - 2027 (Odd Sem)</b>\n` +
+    `🎯 Target: <b>${CURRENT_SEMESTER_LABEL}</b>\n` +
     `👤 Roll Number: <code>${ERP_USERNAME}</code>\n\n` +
     `Reply to this message with the CAPTCHA text you see below to complete login:`
   );
@@ -1242,7 +1396,7 @@ export async function submitErpLogin(
 
   const finalUsername = (username || ERP_USERNAME).trim();
   const finalPassword = (password || ERP_PASSWORD).trim();
-  const finalCaptcha = (captchaCode || "").replace(/\s+/g, "").trim();
+  const finalCaptcha = (captchaCode || "").replace(/[^A-Za-z0-9]/g, "").trim();
 
   if (!finalUsername || !finalPassword) {
     return { ok: false, message: "ERP username (roll number) and password are required." };
@@ -1252,17 +1406,16 @@ export async function submitErpLogin(
   }
 
   const body = new URLSearchParams();
+  if (session.csrf_token) {
+    body.set("_csrf", session.csrf_token);
+  }
   body.set("LoginForm[username]", finalUsername);
   body.set("LoginForm[password]", finalPassword);
   body.set("LoginForm[captcha]", finalCaptcha);
   body.set("LoginForm[qr_code]", "");
   body.set("login-button", "");
-  if (session.csrf_token) {
-    body.set("_csrf", session.csrf_token);
-    body.set("YII_CSRF_TOKEN", session.csrf_token);
-  }
 
-  const { response, cookies, url } = await erpFetch(ERP_LOGIN_URL, {
+  const { response, cookies } = await erpFetch(ERP_LOGIN_URL, {
     method: "POST",
     cookies: session.cookies,
     headers: {
@@ -1275,20 +1428,27 @@ export async function submitErpLogin(
   const html = await response.text();
   const stillLogin = looksLikeLoginPage(html);
   if (!response.ok || stillLogin) {
-    const errorBlock =
-      html.match(/<div[^>]*class="[^"]*help-block[^"]*"[^>]*>([\s\S]{0,200}?)<\/div>/i)?.[1]
-        ?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ?? "Invalid credentials or CAPTCHA";
+    const errors = [...html.matchAll(/<div[^>]*class="[^"]*help-block[^"]*"[^>]*>([\s\S]{0,250}?)<\/div>/gi)]
+      .map((m) => (m[1] ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    const errorBlock = errors.join(" · ") || "Invalid credentials or CAPTCHA";
     return { ok: false, message: errorBlock, error: errorBlock };
   }
 
-  // Update session
-  await saveSession(db, { cookies, status: "active" });
+  // Persist active session IMMEDIATELY across all cloud containers before fetching register
+  await saveSession(db, { cookies, status: "active", csrf_token: null, ts: Date.now() });
 
   let rowsCount = 0;
-  // Trigger attendance register fetch immediately targeting 2026 - 2027 Odd Sem!
+  // Trigger attendance register fetch immediately targeting 2026 - 2027 Even Sem!
   try {
-    const att = await fetchAttendanceHtml(cookies);
+    const att = await fetchAttendanceHtml(cookies, {
+      preferredYear: CURRENT_ACADEMIC_YEAR,
+      preferredSemester: CURRENT_SEMESTER_ID,
+    });
     if (att.ok) {
+      if (att.cookies && att.cookies !== cookies) {
+        await saveSession(db, { cookies: att.cookies, status: "active", csrf_token: null });
+      }
       const rows = parseAttendanceTable(att.html);
       if (rows.length > 0) {
         rowsCount = rows.length;
@@ -1297,18 +1457,21 @@ export async function submitErpLogin(
         const attended = rows.reduce((s, r) => s + r.total_attended, 0);
         const overallPct = conducted > 0 ? ((attended / conducted) * 100).toFixed(1) : "0.0";
         await sendTelegram(
-          `✅ <b>Logged in to KL ERP (2026 - 2027 Odd Sem)</b>\n` +
+          `✅ <b>Logged in to KL ERP (${CURRENT_SEMESTER_LABEL})</b>\n` +
           `📊 Overall Attendance: <b>${overallPct}%</b> (${attended}/${conducted} classes)\n` +
           `📚 Tracked Courses: <b>${rows.length} components</b> (L/T/P/S)\n\n` +
           `💡 Use <code>/bunk dd-mm-yyyy day</code> to test bunk drop!`
         );
       } else {
-        await sendTelegram("✅ Logged in to KL University ERP! Live sync activated for 2026 - 2027 Odd Sem.");
+        await sendTelegram(
+          `✅ <b>Logged in to KL ERP (${CURRENT_SEMESTER_LABEL})</b>\n` +
+          `ℹ️ Attendance register currently shows 0 marked classes for Even Sem yet. Live monitoring is active and will notify you as soon as classes are marked!`
+        );
       }
     } else {
-      await sendTelegram("✅ Logged in to KL University ERP! Ready to sync attendance.");
+      await sendTelegram(`✅ Logged in to KL University ERP! Ready to sync attendance (${CURRENT_SEMESTER_LABEL}).`);
     }
-    if (db) {
+    if (db && isSupabaseConfigured()) {
       await syncTimetable(db, cookies);
     }
   } catch (err) {
@@ -1378,7 +1541,7 @@ export function extractAcademicYearId(formHtml: string, preferred = "2026 - 2027
  * Extract semester ID from form HTML.
  * Targets requested semester ("odd" / "even"), defaulting to "odd".
  */
-export function extractSemesterId(formHtml: string, preferred = "odd"): string {
+export function extractSemesterId(formHtml: string, preferred = "even"): string {
   const isEven = /even|sem\s*2|^2$/i.test(preferred);
   const selectMatch = formHtml.match(/name=["']DynamicModel\[semesterid\]["'][\s\S]*?<\/select>/i);
   if (!selectMatch) return isEven ? "2" : "1";
@@ -1395,14 +1558,18 @@ export function extractSemesterId(formHtml: string, preferred = "odd"): string {
     }
   }
 
-  const matched = options.find((o) =>
-    isEven
-      ? /even|sem\s*2|^2$/i.test(o.label) || o.value === "2"
-      : /odd|sem\s*1|^1$/i.test(o.label) || o.value === "1",
+  const labelMatched = options.find((o) =>
+    isEven ? /even|sem(?:ester)?\s*(?:2|ii)\b/i.test(o.label) : /odd|sem(?:ester)?\s*(?:1|i)\b/i.test(o.label),
   );
-  if (matched) {
-    console.log(`[ERP] Selected Semester (${preferred}): "${matched.label}" (value=${matched.value})`);
-    return matched.value;
+  if (labelMatched) {
+    console.log(`[ERP] Selected Semester by label (${preferred}): "${labelMatched.label}" (value=${labelMatched.value})`);
+    return labelMatched.value;
+  }
+
+  const valMatched = options.find((o) => (isEven ? o.value === "2" : o.value === "1"));
+  if (valMatched) {
+    console.log(`[ERP] Selected Semester by value (${preferred}): "${valMatched.label}" (value=${valMatched.value})`);
+    return valMatched.value;
   }
 
   return options[0]?.value ?? (isEven ? "2" : "1");
@@ -1415,7 +1582,12 @@ export function extractSemesterId(formHtml: string, preferred = "odd"): string {
  */
 export async function fetchAttendanceHtml(
   cookies: string,
-  opts: { academicYearId?: string; semesterId?: string } = {},
+  opts: {
+    academicYearId?: string;
+    semesterId?: string;
+    preferredYear?: string;
+    preferredSemester?: string;
+  } = {},
 ): Promise<{ html: string; cookies: string; ok: boolean; academicYear?: string; semester?: string }> {
   const form = await erpFetch(ERP_ATTENDANCE_URL, { cookies });
   const formHtml = await form.response.text();
@@ -1424,8 +1596,19 @@ export async function fetchAttendanceHtml(
   }
 
   const csrf = extractCsrfToken(formHtml) ?? "";
-  const academicYearId = opts.academicYearId || extractAcademicYearId(formHtml, "2026 - 2027");
-  const semesterId = opts.semesterId || extractSemesterId(formHtml, "odd");
+
+  // Resolve academic year & semester labels (e.g. "2026 - 2027", "even") to actual ERP option values
+  const yearPref = opts.preferredYear ?? opts.academicYearId ?? CURRENT_ACADEMIC_YEAR;
+  const semPref = opts.preferredSemester ?? opts.semesterId ?? CURRENT_SEMESTER_ID;
+
+  const academicYearId =
+    opts.academicYearId && /^\d{1,3}$/.test(opts.academicYearId)
+      ? opts.academicYearId
+      : extractAcademicYearId(formHtml, yearPref);
+  const semesterId =
+    opts.semesterId && /^\d{1,3}$/.test(opts.semesterId)
+      ? opts.semesterId
+      : extractSemesterId(formHtml, semPref);
 
   console.log(`[ERP] Querying Attendance: AcademicYear="${academicYearId}", Semester="${semesterId}"`);
 
@@ -1555,9 +1738,12 @@ export function parseTimetableTable(html: string): Record<string, Record<string,
 
 /** Check ERP timetable and update DB if changed. */
 export async function syncTimetable(
-  db: SupabaseClient,
+  db: SupabaseClient | null,
   cookies: string,
 ): Promise<{ ok: boolean; updated: boolean; note?: string }> {
+  if (!db || !isSupabaseConfigured()) {
+    return { ok: true, updated: false, note: "supabase not configured" };
+  }
   try {
     const { html, ok } = await fetchTimetableHtml(cookies);
     if (!ok) return { ok: false, updated: false, note: "could not fetch timetable from erp" };

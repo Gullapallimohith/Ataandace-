@@ -14,7 +14,7 @@ async function register() {
     body: JSON.stringify({
       url: `${BASE}/api/public/telegram-webhook`,
       allowed_updates: ["message", "edited_message"],
-      drop_pending_updates: true,
+      drop_pending_updates: false,
     }),
   });
   const setResult = await res.json();

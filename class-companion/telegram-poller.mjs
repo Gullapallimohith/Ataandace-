@@ -380,9 +380,10 @@ function extractAcademicYearId(formHtml, preferred = "2026 - 2027") {
   return options[0]?.value ?? "29";
 }
 
-function extractSemesterId(formHtml, preferred = "odd") {
+function extractSemesterId(formHtml, preferred = "even") {
+  const isEven = /even|sem\s*2|^2$/i.test(preferred);
   const selectMatch = formHtml.match(/name=["']DynamicModel\[semesterid\]["'][\s\S]*?<\/select>/i);
-  if (!selectMatch) return "1";
+  if (!selectMatch) return isEven ? "2" : "1";
   const optionRegex = /<option\s+value="([^"]*)"[^>]*>([\s\S]*?)<\/option>/gi;
   let match;
   const options = [];
@@ -391,8 +392,12 @@ function extractSemesterId(formHtml, preferred = "odd") {
     const lbl = (match[2] ?? "").replace(/<[^>]*>/g, "").trim();
     if (val) options.push({ value: val, label: lbl });
   }
-  const matched = options.find((o) => /odd|sem\s*1|^1$/i.test(o.label) || o.value === "1");
-  return matched ? matched.value : "1";
+  const labelMatched = options.find((o) =>
+    isEven ? /even|sem(?:ester)?\s*(?:2|ii)\b/i.test(o.label) : /odd|sem(?:ester)?\s*(?:1|i)\b/i.test(o.label)
+  );
+  if (labelMatched) return labelMatched.value;
+  const valMatched = options.find((o) => (isEven ? o.value === "2" : o.value === "1"));
+  return valMatched ? valMatched.value : (isEven ? "2" : "1");
 }
 
 function decodeHtml(value) {
@@ -520,7 +525,7 @@ async function startErpLogin() {
     await telegramSendPhoto(
       image,
       `📸 <b>KL University ERP Verification</b>\n` +
-      `🎯 Target: <b>Academic Year 2026 - 2027 (Odd Sem)</b>\n` +
+      `🎯 Target: <b>Academic Year 2026 - 2027 (Even Sem)</b>\n` +
       `👤 Roll Number: <code>${ERP_USERNAME}</code>\n\n` +
       `Reply to this message with the CAPTCHA text you see below to complete login:`
     );
@@ -596,7 +601,7 @@ async function submitErpLogin(captchaText) {
 
     // Send immediate confirmation to Telegram right after login succeeds
     await telegramSend(
-      `✅ <b>Logged in to KL ERP (2026 - 2027 Odd Sem)</b>\n` +
+      `✅ <b>Logged in to KL ERP (2026 - 2027 Even Sem)</b>\n` +
       `👤 Roll Number: <code>${ERP_USERNAME}</code>\n` +
       `⚡ <b>Real-Time Monitoring Active</b> (Checks ERP every 5 min)\n` +
       `You will receive an instant alert as soon as your attendance is marked present in class.\n\n` +
@@ -660,11 +665,11 @@ async function checkAttendance(isInitialAfterLogin = false) {
 
     const csrf = extractCsrfToken(formHtml) ?? "";
     const academicYearId = extractAcademicYearId(formHtml, "2026 - 2027");
-    const semesterId = extractSemesterId(formHtml, "odd");
+    const semesterId = extractSemesterId(formHtml, "even");
 
     console.log(`[ERP] [${timeStr} IST] Querying Attendance: AcademicYear="${academicYearId}", Semester="${semesterId}"`);
 
-    // Step 2: POST to courselist targeting 2026 - 2027 Odd Sem with merged cookies (55s timeout)
+    // Step 2: POST to courselist targeting 2026 - 2027 Even Sem with merged cookies (55s timeout)
     const postBody = new URLSearchParams({
       _csrf: csrf,
       "DynamicModel[academicyear]": academicYearId,
@@ -1280,7 +1285,7 @@ async function startDaemon() {
   console.log("   KL UNIVERSITY ERP REAL-TIME ATTENDANCE DAEMON   ");
   console.log("==================================================");
   console.log(`Roll Number:     ${ERP_USERNAME}`);
-  console.log(`Target Session:  Academic Year 2026 - 2027 (Odd Sem)`);
+  console.log(`Target Session:  Academic Year 2026 - 2027 (Even Sem)`);
   console.log(`Telegram Bot:    ${BOT_TOKEN.slice(0, 10)}...`);
   console.log(`Telegram Chat:   ${CHAT_ID}`);
   console.log(`College Hours:   Every 5 minutes (Mon-Sat 8:00 - 17:30 IST)`);

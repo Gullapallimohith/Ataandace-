@@ -124,7 +124,7 @@ export function ErpLoginCard() {
             <div>
               <h2 className="text-lg font-bold text-foreground">KL University ERP Portal Login</h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Authenticates with <code>newerp.kluniversity.in</code> to sync your register for <b>Academic Year 2026 – 2027 (Odd Sem)</b>.
+                Authenticates with <code>newerp.kluniversity.in</code> to sync your register for <b>Academic Year 2026 – 2027 (Even Sem)</b>.
               </p>
             </div>
             <button
