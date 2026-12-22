@@ -23,6 +23,7 @@ export const Route = createFileRoute("/api/public/get-attendance")({
           CURRENT_SEMESTER_ID,
           fetchAttendanceHtml,
           parseAttendanceTable,
+          checkAndNotifyAttendanceChanges,
         } = await import("@/lib/erp.server");
 
         const url = new URL(request.url);
@@ -57,12 +58,11 @@ export const Route = createFileRoute("/api/public/get-attendance")({
             history = getCachedHistory();
           }
 
-          // If container cache is empty and ERP session is active, fetch live 2026-2027 Even Sem rows (throttled to >= 90s)
+          // Fetch live 2026-2027 Even Sem rows if cache empty or stale (> 2 mins), dispatching alerts cleanly
           if (
-            snapshots.length === 0 &&
             session?.status === "active" &&
             session.cookies &&
-            Date.now() - lastLiveErpFetchTime > 90_000
+            (snapshots.length === 0 || Date.now() - lastLiveErpFetchTime > 120_000)
           ) {
             lastLiveErpFetchTime = Date.now();
             try {
@@ -73,10 +73,9 @@ export const Route = createFileRoute("/api/public/get-attendance")({
               if (att.ok) {
                 const parsed = parseAttendanceTable(att.html);
                 if (parsed.length > 0) {
-                  saveCachedSnapshots(parsed);
+                  await checkAndNotifyAttendanceChanges(parsed, db);
                   snapshots = parsed;
-                  const { syncCloudCourseStats } = await import("@/lib/cloud-store.server");
-                  await syncCloudCourseStats(parsed);
+                  history = getCachedHistory();
                 }
               } else {
                 await saveSession(db, { status: "expired" });

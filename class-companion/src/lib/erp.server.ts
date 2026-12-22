@@ -835,6 +835,7 @@ export function formatAbsentNotification(
 export async function checkAndNotifyAttendanceChanges(
   rows: AttendanceRow[],
   db?: SupabaseClient | null,
+  opts: { isInitialLogin?: boolean } = {},
 ): Promise<{ changes: string[]; newHistory: any[] }> {
   let previousSnapshots: any[] = [];
   if (db && isSupabaseConfigured()) {
@@ -861,6 +862,7 @@ export async function checkAndNotifyAttendanceChanges(
   const { findPeriodsForCourse, getTimetable } = await import("@/lib/timetable");
   const timetable = await getTimetable(db);
   const cloudState = await getCloudState(true);
+  const hasExistingCloudCourses = Object.keys(cloudState.c).length > 0 || previous.size > 0;
 
   const istDate = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
   const today = istDate.toISOString().slice(0, 10);
@@ -871,23 +873,38 @@ export async function checkAndNotifyAttendanceChanges(
   const baselineUpdates: AttendanceRow[] = [];
 
   for (const row of rows) {
-    const prev = previous.get(`${row.coursecode}|${row.section}|${row.ltps}`);
+    const prev =
+      previous.get(`${row.coursecode}|${row.section}|${row.ltps}`) ??
+      previousSnapshots.find((s) => s.coursecode === row.coursecode && s.ltps === row.ltps);
     const cloudStats = await getStoredCourseStats(row.coursecode, row.ltps, cloudState);
     const hasBaseline = Boolean(prev) || Boolean(cloudStats);
 
-    if (!hasBaseline) {
-      baselineUpdates.push(row);
-      continue;
-    }
+    let baseAttended = 0;
+    let baseConducted = 0;
 
-    const baseAttended =
-      prev && cloudStats
-        ? Math.max(prev.total_attended, cloudStats.attended)
-        : (cloudStats?.attended ?? prev?.total_attended ?? row.total_attended);
-    const baseConducted =
-      prev && cloudStats
-        ? Math.max(prev.total_conducted, cloudStats.conducted)
-        : (cloudStats?.conducted ?? prev?.total_conducted ?? row.total_conducted);
+    if (!hasBaseline) {
+      // If a brand-new course appears in ERP for the first time with <= 6 classes during active monitoring,
+      // treat its baseline as 0/0 so the student still receives their first Present/Absent alert!
+      const shouldSeedSilently =
+        (opts.isInitialLogin && !hasExistingCloudCourses) ||
+        row.total_conducted <= 0 ||
+        row.total_conducted > 6;
+      if (shouldSeedSilently) {
+        baselineUpdates.push(row);
+        continue;
+      }
+      baseAttended = 0;
+      baseConducted = 0;
+    } else {
+      baseAttended =
+        prev && cloudStats
+          ? Math.max(prev.total_attended, cloudStats.attended)
+          : (cloudStats?.attended ?? prev?.total_attended ?? row.total_attended);
+      baseConducted =
+        prev && cloudStats
+          ? Math.max(prev.total_conducted, cloudStats.conducted)
+          : (cloudStats?.conducted ?? prev?.total_conducted ?? row.total_conducted);
+    }
 
     const deltaConducted = row.total_conducted - baseConducted;
     const deltaAttended = row.total_attended - baseAttended;
@@ -1220,7 +1237,13 @@ export function parseAttendanceTable(html: string): AttendanceRow[] {
     const tds = cellsOf(tr, "td").map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
     const heads = ths.length > 0 ? ths : tds;
 
-    const findCol = (aliases: string[]) => heads.findIndex((h) => aliases.some((a) => h.includes(a)));
+    const findCol = (aliases: string[]) => {
+      for (const a of aliases) {
+        const exact = heads.findIndex((h) => h === a);
+        if (exact !== -1) return exact;
+      }
+      return heads.findIndex((h) => aliases.some((a) => h.includes(a)));
+    };
 
     const cCode = findCol(["coursecode", "subjectcode", "code"]);
     const cCond = findCol(["totalconducted", "conducted", "held", "totalclass", "totalhours", "conductedhours"]);
@@ -1452,7 +1475,7 @@ export async function submitErpLogin(
       const rows = parseAttendanceTable(att.html);
       if (rows.length > 0) {
         rowsCount = rows.length;
-        await checkAndNotifyAttendanceChanges(rows, db);
+        await checkAndNotifyAttendanceChanges(rows, db, { isInitialLogin: true });
         const conducted = rows.reduce((s, r) => s + r.total_conducted, 0);
         const attended = rows.reduce((s, r) => s + r.total_attended, 0);
         const overallPct = conducted > 0 ? ((attended / conducted) * 100).toFixed(1) : "0.0";

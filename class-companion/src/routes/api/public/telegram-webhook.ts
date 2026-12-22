@@ -225,8 +225,9 @@ export const Route = createFileRoute("/api/public/telegram-webhook")({
               if (att.ok) {
                 const parsed = parseAttendanceTable(att.html);
                 if (parsed.length > 0) {
-                  saveCachedSnapshots(parsed);
+                  await checkAndNotifyAttendanceChanges(parsed, db);
                   rows = parsed;
+                  hist = getCachedHistory();
                 }
               }
             } catch { }
