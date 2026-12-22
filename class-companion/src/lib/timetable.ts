@@ -32,74 +32,74 @@ const CC = "Computer Centre";
 
 export const TIMETABLE: Record<Day, Record<string, ClassSlot | null>> = {
   Mon: {
-    P1: { coursecode: "24CS3207-L", section: "S-4", room: "K-408" },
-    P2: { coursecode: "24CS3207-L", section: "S-4", room: "K-408" },
-    P3: { coursecode: "24CS3105-L", section: "S-4", room: "K-407" },
-    P4: { coursecode: "24CS3105-T", section: "S-4", room: "K-407" },
-    P5: { coursecode: "24DEA3101-L", section: "S-4", room: "K-313" },
-    P7: { coursecode: "24CI3201-P", section: "S-14", room: "K-313" },
-    P8: { coursecode: "24CI3201-P", section: "S-14", room: "K-313" },
-    P9: { coursecode: "24CI3201-P", section: "S-14", room: "K-313" },
+    P1: { coursecode: "24SDCS04-S", section: "S-6", room: "K-009", venue: CC },
+    P2: { coursecode: "24SDCS04-S", section: "S-6", room: "K-009", venue: CC },
+    P3: { coursecode: "OEBT0001-L", section: "S-4", room: "K-409" },
+    P4: { coursecode: "OEBT0001-L", section: "S-4", room: "K-409" },
+    P5: { coursecode: "24AD3107-L", section: "S-4", room: "K-407" },
+    P7: { coursecode: "23UC0035-S", section: "S-6", room: "K-413" },
+    P8: { coursecode: "23UC0035-S", section: "S-6", room: "K-413" },
+    P9: null,
     P10: null,
     P11: null,
   },
   Tue: {
-    P1: { coursecode: "24CS3105-L", section: "S-4", room: "K-306" },
-    P2: { coursecode: "24CS3105-L", section: "S-4", room: "K-306" },
-    P3: { coursecode: "24CS3207-P", section: "S-4", room: "K-414" },
-    P4: { coursecode: "24CS3207-P", section: "S-4", room: "K-414" },
-    P5: { coursecode: "24SDCS03-L", section: "S-6", room: "K-407" },
-    P7: { coursecode: "24DEA3101-P", section: "S-4", room: "K-413" },
-    P8: { coursecode: "24DEA3101-P", section: "S-4", room: "K-413" },
-    P9: { coursecode: "24DEA3101-P", section: "S-4", room: "K-413" },
+    P1: { coursecode: "24DEA3202-L", section: "S-4", room: "K-013" },
+    P2: { coursecode: "24DEA3202-L", section: "S-4", room: "K-013" },
+    P3: { coursecode: "24AD3107-L", section: "S-4", room: "K-407" },
+    P4: { coursecode: "24AD3107-L", section: "S-4", room: "K-407" },
+    P5: { coursecode: "24DEA3303-L", section: "S-4", room: "K-013" },
+    P7: { coursecode: "OEBT0001-L", section: "S-4", room: "K-206" },
+    P8: null,
+    P9: null,
     P10: null,
     P11: null,
   },
   Wed: {
-    P1: { coursecode: "24CC3014-S", section: "S-4", room: "K-204", venue: CAD },
-    P2: { coursecode: "24SDCS03-L", section: "S-6", room: "K-204", venue: CAD },
-    P3: { coursecode: "24CI3201-L", section: "S-14", room: "K-004", venue: CC },
-    P4: { coursecode: "24CI3201-L", section: "S-14", room: "K-004", venue: CC },
-    P5: { coursecode: "24CS3207-L", section: "S-4", room: "K-004", venue: CC },
-    P7: { coursecode: "24CS3207-L", section: "S-4", room: "K-004", venue: CC },
-    P8: { coursecode: "24CS3105-T", section: "S-4", room: "K-204", venue: CAD },
-    P9: null,
-    P10: { coursecode: "24CC3014-S", section: "S-4", room: "K-204", venue: CAD },
+    P1: null,
+    P2: { coursecode: "24AD3107-L", section: "S-4", room: "K-104", venue: CAD },
+    P3: { coursecode: "OEBT0001-L", section: "S-4", room: "K-004", venue: CC },
+    P4: { coursecode: "OEBT0001-L", section: "S-4", room: "K-004", venue: CC },
+    P5: { coursecode: "24SDCS04-L", section: "S-6", room: "K-204", venue: CAD },
+    P7: { coursecode: "24DEA3202-L", section: "S-4", room: "K-204", venue: CAD },
+    P8: { coursecode: "24DEA3202-L", section: "S-4", room: "K-204", venue: CAD },
+    P9: { coursecode: "24SDCS04-L", section: "S-6", room: "K-204", venue: CAD },
+    P10: null,
     P11: null,
   },
   Thu: {
-    P1: { coursecode: "24CC3014-S", section: "S-4", room: "K-204", venue: CAD },
-    P2: { coursecode: "24CS3105-L", section: "S-4", room: "K-204", venue: CAD },
-    P3: { coursecode: "24DEA3101-L", section: "S-4", room: "K-004", venue: CC },
-    P4: { coursecode: "24DEA3101-L", section: "S-4", room: "K-004", venue: CC },
-    P5: { coursecode: "24CS2235F-L", section: "S-6", room: "K-004", venue: CC },
-    P7: { coursecode: "24CS2235F-L", section: "S-6", room: "K-004", venue: CC },
-    P8: { coursecode: "24CS3105-T", section: "S-4", room: "K-204", venue: CAD },
-    P9: null,
+    P1: null,
+    P2: { coursecode: "OEBT0001-L", section: "S-4", room: "K-004", venue: CC },
+    P3: { coursecode: "24DEA3303-L", section: "S-4", room: "K-204", venue: CAD },
+    P4: { coursecode: "24DEA3303-L", section: "S-4", room: "K-204", venue: CAD },
+    P5: { coursecode: "24AD3107-L", section: "S-4", room: "K-104", venue: CAD },
+    P7: { coursecode: "24AD3107-L", section: "S-4", room: "K-104", venue: CAD },
+    P8: { coursecode: "24DEA3202-L", section: "S-4", room: "K-204", venue: CAD },
+    P9: { coursecode: "24DEA3303-L", section: "S-4", room: "K-204", venue: CAD },
     P10: null,
-    P11: { coursecode: "24CC3014-S", section: "S-4", room: "K-204", venue: CAD },
+    P11: null,
   },
   Fri: {
-    P1: { coursecode: "24SDCS03-S", section: "S-6", room: "K-008" },
-    P2: { coursecode: "24SDCS03-S", section: "S-6", room: "K-008" },
-    P3: { coursecode: "24DEA3101-L", section: "S-4", room: "K-114" },
-    P4: { coursecode: "24DEA3101-L", section: "S-4", room: "K-114" },
-    P5: { coursecode: "24CI3201-L", section: "S-14", room: "K-413" },
-    P7: { coursecode: "24CS2235F-P", section: "S-6", room: "K-414" },
-    P8: { coursecode: "24CS2235F-P", section: "S-6", room: "K-414" },
-    P9: { coursecode: "24CS2235F-P", section: "S-6", room: "K-414" },
+    P1: { coursecode: "24DEA3303-L", section: "S-4", room: "K-414" },
+    P2: { coursecode: "24DEA3303-L", section: "S-4", room: "K-414" },
+    P3: { coursecode: "24AD3107-P", section: "S-4", room: "K-008" },
+    P4: { coursecode: "24AD3107-P", section: "S-4", room: "K-008" },
+    P5: { coursecode: "24DEA3202-L", section: "S-4", room: "K-014" },
+    P7: { coursecode: "23UC0035-S", section: "S-6", room: "K-206" },
+    P8: { coursecode: "23UC0035-S", section: "S-6", room: "K-206" },
+    P9: null,
     P10: null,
     P11: null,
   },
   Sat: {
-    P1: { coursecode: "24CI3201-L", section: "S-14", room: "K-314" },
-    P2: { coursecode: "24CI3201-L", section: "S-14", room: "K-314" },
-    P3: { coursecode: "24CS2235F-L", section: "S-6", room: "K-413" },
-    P4: { coursecode: "24CS2235F-L", section: "S-6", room: "K-413" },
-    P5: { coursecode: "24CS3207-L", section: "S-4", room: "K-408" },
-    P7: { coursecode: "24SDCS03-S", section: "S-6", room: "K-008" },
-    P8: { coursecode: "24SDCS03-S", section: "S-6", room: "K-008" },
-    P9: { coursecode: "24SDCS03-S", section: "S-6", room: "K-008" },
+    P1: { coursecode: "24DEA3303-S", section: "S-4", room: "K-009", venue: CC },
+    P2: { coursecode: "24DEA3303-S", section: "S-4", room: "K-009", venue: CC },
+    P3: { coursecode: "23UC0035-S", section: "S-6", room: "K-414" },
+    P4: { coursecode: "23UC0035-S", section: "S-6", room: "K-414" },
+    P5: { coursecode: "24SDCS04-L", section: "S-6", room: "K-408" },
+    P7: { coursecode: "24SDCS04-S", section: "S-6", room: "K-407" },
+    P8: { coursecode: "24SDCS04-S", section: "S-6", room: "K-407" },
+    P9: null,
     P10: null,
     P11: null,
   },
@@ -115,6 +115,14 @@ export const TYPE_LABELS: Record<string, string> = {
 
 /** Per-course accent colors (CSS color values). */
 export const COURSE_COLORS: Record<string, string> = {
+  // 2026-2027 Even Sem
+  "24DEA3303": "#FF7A1A",
+  "OEBT0001": "#3DFF7A",
+  "24DEA3202": "#4CC9F0",
+  "24AD3107": "#F472B6",
+  "24SDCS04": "#FACC15",
+  "23UC0035": "#A78BFA",
+  // 2026-2027 Odd Sem (Archived)
   "24CS3207": "#FF7A1A",
   "24CS3105": "#3DFF7A",
   "24DEA3101": "#4CC9F0",
@@ -188,7 +196,8 @@ export function findPeriodsForCourse(
   if (!day) return { currentPeriod: null, allPeriodsToday: [] };
 
   const daySchedule = timetable[day] || {};
-  const cleanCode = coursecode.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const cleanBase = splitCourse(coursecode.toUpperCase()).base.replace(/[^A-Z0-9]/g, "");
+  const cleanType = (ltps || splitCourse(coursecode).type || "").toUpperCase().slice(0, 1);
 
   const matchingPeriods: { period: Period; slot: ClassSlot }[] = [];
 
@@ -197,8 +206,11 @@ export function findPeriodsForCourse(
     const slot = daySchedule[period.key];
     if (!slot) continue;
 
-    const slotCode = slot.coursecode.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (slotCode.includes(cleanCode) || cleanCode.includes(slotCode)) {
+    const { base: slotBaseRaw, type: slotType } = splitCourse(slot.coursecode.toUpperCase());
+    const slotBase = slotBaseRaw.replace(/[^A-Z0-9]/g, "");
+    const codeMatch = slotBase === cleanBase || slotBase.includes(cleanBase) || cleanBase.includes(slotBase);
+    const typeMatch = !cleanType || !slotType || slotType.toUpperCase() === cleanType;
+    if (codeMatch && typeMatch) {
       matchingPeriods.push({ period, slot });
     }
   }
