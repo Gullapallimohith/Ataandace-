@@ -81,7 +81,7 @@ const runnerHandler = async () => {
 
   const sentAlerts = getSentAlerts();
 
-  // 1. Timetable Reminders (10m before & at start time) — Mon to Sat
+  // 1. Next-Class Notification (10 mins before start time of each period) — Mon to Sat
   if (day) {
     try {
       const timetable = await getTimetable(db);
@@ -92,34 +92,20 @@ const runnerHandler = async () => {
         if (!slot) continue;
 
         const alert10mKey = `10m_${todayDate}_${day}_${period.key}`;
-        const alertNowKey = `now_${todayDate}_${day}_${period.key}`;
 
-        // 10-Minute Reminder Window
-        if (minutes >= period.start - 10 && minutes < period.start) {
+        // 10-Minute Reminder Window (with 2m early tolerance for cron timing jitter)
+        if (minutes >= period.start - 12 && minutes < period.start) {
           const sent = sentAlerts.has(alert10mKey) || (await isTimetableAlertSent(alert10mKey));
           if (!sent) {
             recordSentAlert(alert10mKey);
             await markTimetableAlertSent(alert10mKey);
+            const minsLeft = period.start - minutes;
+            const timeLabel = minsLeft >= 8 && minsLeft <= 12 ? "10 mins" : `${minsLeft} mins`;
             const venueInfo = slot.venue ? ` (${slot.venue})` : "";
             await sendTelegram(
-              `📚 Period ${period.label.replace("P", "")} starting in 10 mins: ${slot.coursecode} · ${slot.section} · Room ${slot.room}${venueInfo}`,
+              `📚 Period ${period.label.replace("P", "")} starting in ${timeLabel}: ${slot.coursecode} · ${slot.section} · Room ${slot.room}${venueInfo}`,
             );
             results.notified = `${period.key}_10m`;
-            break;
-          }
-        }
-
-        // At Start Window (first 5 minutes of period)
-        if (minutes >= period.start && minutes <= period.start + 5) {
-          const sent = sentAlerts.has(alertNowKey) || (await isTimetableAlertSent(alertNowKey));
-          if (!sent) {
-            recordSentAlert(alertNowKey);
-            await markTimetableAlertSent(alertNowKey);
-            const venueInfo = slot.venue ? ` (${slot.venue})` : "";
-            await sendTelegram(
-              `📚 Period ${period.label.replace("P", "")} starting now: ${slot.coursecode} · ${slot.section} · Room ${slot.room}${venueInfo}`,
-            );
-            results.notified = `${period.key}_now`;
             break;
           }
         }

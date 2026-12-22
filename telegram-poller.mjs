@@ -1197,25 +1197,13 @@ function checkTimetableReminders() {
     const slot = daySchedule[period.key];
     if (!slot) continue;
 
-    // 10-Minute Reminder Window (fires between 10 to 0 minutes before period starts)
+    // 10-Minute Reminder Window (fires once 10 minutes before period starts)
     const alert10mKey = `10m_${todayStr}_${period.key}`;
     if (currentTotalMins >= period.start - 10 && currentTotalMins < period.start) {
       if (!sentTimetableAlerts.has(alert10mKey)) {
         sentTimetableAlerts.add(alert10mKey);
         const venueInfo = slot.venue ? ` (${slot.venue})` : "";
         const msg = `📚 Period ${period.num} starting in 10 mins: ${slot.coursecode} · ${slot.section} · Room ${slot.room}${venueInfo}`;
-        console.log(`[Timetable Reminder] ${msg}`);
-        telegramSend(msg).catch(console.error);
-      }
-    }
-
-    // At Start Window (matches Reference Screenshot 3 format: Period X starting now: ...)
-    const alertNowKey = `now_${todayStr}_${period.key}`;
-    if (currentTotalMins >= period.start && currentTotalMins <= period.start + 5) {
-      if (!sentTimetableAlerts.has(alertNowKey)) {
-        sentTimetableAlerts.add(alertNowKey);
-        const venueInfo = slot.venue ? ` (${slot.venue})` : "";
-        const msg = `📚 Period ${period.num} starting now: ${slot.coursecode} · ${slot.section} · Room ${slot.room}${venueInfo}`;
         console.log(`[Timetable Reminder] ${msg}`);
         telegramSend(msg).catch(console.error);
       }
