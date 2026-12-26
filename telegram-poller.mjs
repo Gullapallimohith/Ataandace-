@@ -1153,6 +1153,7 @@ const TIMETABLE = {
     P5: { coursecode: "24DEA3202-L", section: "S-4", room: "K-014" },
     P7: { coursecode: "23UC0035-S", section: "S-6", room: "K-206" },
     P8: { coursecode: "23UC0035-S", section: "S-6", room: "K-206" },
+    P9: { coursecode: "23UC0035-S", section: "S-6", room: "K-206" },
   },
   Sat: {
     P1: { coursecode: "24DEA3303-S", section: "S-4", room: "K-009", venue: CC },
@@ -1162,6 +1163,7 @@ const TIMETABLE = {
     P5: { coursecode: "24SDCS04-L", section: "S-6", room: "K-408" },
     P7: { coursecode: "24SDCS04-S", section: "S-6", room: "K-407" },
     P8: { coursecode: "24SDCS04-S", section: "S-6", room: "K-407" },
+    P9: { coursecode: "24SDCS04-S", section: "S-6", room: "K-407" },
   },
 };
 
